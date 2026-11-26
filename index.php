@@ -1,13 +1,38 @@
+
 <?php
 require __DIR__ . '/includes/fungsi.php';
 
 $buku = [
-    ["judul" => "Clean Code", "penulis" => "Robert C. Martin", "tahun" => 2008, "stok" => 5],
-    ["judul" => "Atomic Habits", "penulis" => "James Clear", "tahun" => 2018, "stok" => 0],
-    ["judul" => "Laskar Pelangi", "penulis" => "Andrea Hirata", "tahun" => 2005, "stok" => 3],
-    ["judul" => "Bumi", "penulis" => "Tere Liye", "tahun" => 2014, "stok" => 2],
-    ["judul" => "Negeri 5 Menara", "penulis" => "Ahmad Fuadi", "tahun" => 2009, "stok" => 0]
+    ["judul" => "Clean Code", "penulis" => "Robert C. Martin", "kategori" => "Teknologi", "tahun" => 2008, "stok" => 5],
+    ["judul" => "Atomic Habits", "penulis" => "James Clear", "kategori" => "Pendidikan", "tahun" => 2018, "stok" => 0],
+    ["judul" => "Laskar Pelangi", "penulis" => "Andrea Hirata", "kategori" => "Novel", "tahun" => 2005, "stok" => 3],
+    ["judul" => "Bumi", "penulis" => "Tere Liye", "kategori" => "Novel", "tahun" => 2014, "stok" => 2],
+    ["judul" => "Negeri 5 Menara", "penulis" => "Ahmad Fuadi", "kategori" => "Pendidikan", "tahun" => 2009, "stok" => 0]
 ];
+
+$pesan = "";
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $judul = trim($_POST["judul"] ?? "");
+    $penulis = trim($_POST["penulis"] ?? "");
+    $kategori = $_POST["kategori"] ?? "";
+    $tahun = (int) ($_POST["tahun"] ?? 0);
+    $stok = (int) ($_POST["stok"] ?? 0);
+
+    if ($judul != "" && $penulis != "" && $tahun > 0 && $stok >= 0) {
+        $buku[] = [
+            "judul" => $judul,
+            "penulis" => $penulis,
+            "kategori" => $kategori,
+            "tahun" => $tahun,
+            "stok" => $stok
+        ];
+
+        $pesan = "Buku berhasil ditambahkan!";
+    } else {
+        $pesan = "Semua data harus diisi dengan benar!";
+    }
+}
 
 $kataKunci = $_GET["cari"] ?? "";
 $hasilBuku = cariBuku($buku, $kataKunci);
@@ -18,6 +43,10 @@ require __DIR__ . '/includes/sidebar.php';
 ?>
 
 <h2>Daftar Buku</h2>
+
+<?php if ($pesan != "") : ?>
+    <p><?= htmlspecialchars($pesan) ?></p>
+<?php endif; ?>
 
 <form method="GET" action="">
     <input type="text" name="cari"
@@ -34,6 +63,7 @@ require __DIR__ . '/includes/sidebar.php';
         <th>No</th>
         <th>Judul Buku</th>
         <th>Penulis</th>
+        <th>Kategori</th>
         <th>Tahun</th>
         <th>Stok</th>
         <th>Status</th>
@@ -44,6 +74,7 @@ require __DIR__ . '/includes/sidebar.php';
         <td><?= $index + 1 ?></td>
         <td><?= htmlspecialchars($data["judul"]) ?></td>
         <td><?= htmlspecialchars($data["penulis"]) ?></td>
+        <td><?= htmlspecialchars($data["kategori"] ?? "-") ?></td>
         <td><?= labelTahun($data["tahun"]) ?></td>
         <td><?= $data["stok"] ?></td>
         <td><?= labelStok($data["stok"]) ?></td>
